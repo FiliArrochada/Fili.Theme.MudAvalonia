@@ -1,6 +1,6 @@
 # Traps
 
-What has bitten this theme, why, and the rule each one left behind. `CLAUDE.md` carries the rules
+What has bitten this theme, why, and the rule each one left behind. `AGENTS.md` carries the rules
 in one line apiece; this page is the full account, kept because the reasons are what stop the same
 mistake coming back in a different costume. Every entry names the test that pins it where there is
 one.
