@@ -6,6 +6,7 @@
     <AssemblyName>Fili.Theme.MudAvalonia.Gallery.Desktop</AssemblyName>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Fili.Theme.MudAvalonia.Gallery\Assets\fili-icon.ico</ApplicationIcon>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

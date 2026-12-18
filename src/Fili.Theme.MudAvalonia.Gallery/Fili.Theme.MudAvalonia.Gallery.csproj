@@ -26,6 +26,7 @@
       monospace face of its own to fall back on. Also OFL 1.1, in Assets/Fonts/OFL-JetBrainsMono.txt.
     -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+    <AvaloniaResource Include="Assets\fili-icon.ico" />
   </ItemGroup>
 
   <ItemGroup>
