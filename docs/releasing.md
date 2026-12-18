@@ -87,8 +87,9 @@ commit.
 
 Every package version is in `Directory.Packages.props`, transitive ones pinned there too where
 one matters, and there are no lock files: NuGet resolves the lowest version a range allows, so a
-restore on a runner gets what it got locally, and a package change is that one file. `global.json` keeps `rollForward: latestFeature`: CI installs the SDK it names, and a
-contributor on a later feature band of 10 still builds; the `wasm-tools` workload is installed
+restore on a runner gets what it got locally, and a package change is that one file. `global.json` names the .NET 10 line (`10.0.100`) with `rollForward: latestFeature`, never a
+patch: a build takes the newest 10.0.x SDK installed and never SDK 11, and CI's setup-dotnet,
+reading it, installs the newest 10.0; the `wasm-tools` workload is installed
 unversioned, so it is the set of whatever SDK is installed, never one for another band.
 
 The build treats **warnings as errors**, the trimmer's included. The one exception is IL2104 in
