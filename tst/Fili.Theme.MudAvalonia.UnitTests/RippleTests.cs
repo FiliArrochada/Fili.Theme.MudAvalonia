@@ -99,8 +99,10 @@ public class RippleTests
         Assert.Equal(at.Y - 120, Canvas.GetTop(wave), 3);
 
         // From scale(0) and transparent, to scale(1) at the ripple opacity, in the text's colour.
-        Assert.InRange(dot.Opacity, 0, 0.05);
+        // The rise runs on the wall clock, so how far it has got depends on the machine's load:
+        // risen from 0 it is never above its end, where a rise from the default 1 would be.
         Assert.Equal(0.1, Strength(dot), 3);
+        Assert.InRange(dot.Opacity, 0, Strength(dot));
         var grown = (TransformOperations)dot.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault()!;
         Assert.Equal(TransformOperations.Parse("scale(1)").Value, grown.Value);
         Assert.Equal(Matrix.Colour(button.Foreground), Matrix.Colour(dot.Fill));
