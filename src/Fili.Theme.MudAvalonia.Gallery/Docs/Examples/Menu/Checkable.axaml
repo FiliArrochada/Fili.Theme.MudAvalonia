@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- ToggleType CheckBox and Radio: the row's state at its end, its icon kept. A click checks a
+       box row, and a radio row moves its group's choice to itself. -->
+  <DropDownButton Classes="outlined" Content="Checkable items" HorizontalAlignment="Left">
+    <DropDownButton.Flyout>
+      <MenuFlyout>
+        <MenuItem Header="Wrap lines" ToggleType="CheckBox" IsChecked="True" StaysOpenOnClick="True">
+          <MenuItem.Icon><PathIcon Data="{DynamicResource GalleryEditIcon}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Show grid" ToggleType="CheckBox" StaysOpenOnClick="True" />
+        <Separator />
+        <MenuItem Header="Light" ToggleType="Radio" GroupName="theme" IsChecked="True" StaysOpenOnClick="True">
+          <MenuItem.Icon><PathIcon Data="{DynamicResource GalleryEditIcon}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Dark" ToggleType="Radio" GroupName="theme" StaysOpenOnClick="True">
+          <MenuItem.Icon><PathIcon Data="{DynamicResource GalleryShareIcon}" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuFlyout>
+    </DropDownButton.Flyout>
+  </DropDownButton>
+</UserControl>

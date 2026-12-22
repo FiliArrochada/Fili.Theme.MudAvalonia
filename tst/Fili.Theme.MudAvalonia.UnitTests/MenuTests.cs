@@ -109,6 +109,57 @@ public class MenuTests
         Assert.Equal(Matrix.Token("FiliActionDefaultColor"), Matrix.Colour(IconColumn(row).Foreground));
     });
 
+    private static Avalonia.Controls.Shapes.Path Mark(MenuItem row) => Matrix.Part<Avalonia.Controls.Shapes.Path>(row, "PART_ToggleMark");
+
+    /// <summary>
+    /// A checkable row shows its state at its end, a box for ToggleType CheckBox and a circle for
+    /// Radio, filled when checked; the icon column keeps the item's icon, so a radio list with
+    /// icons still shows which item is chosen. In 1.2.1 a checked row drew no mark at all.
+    /// </summary>
+    [Theory]
+    [InlineData(MenuItemToggleType.CheckBox, false, "FiliCheckBoxUncheckedGeometry")]
+    [InlineData(MenuItemToggleType.CheckBox, true, "FiliCheckBoxCheckedGeometry")]
+    [InlineData(MenuItemToggleType.Radio, false, "FiliRadioUncheckedGeometry")]
+    [InlineData(MenuItemToggleType.Radio, true, "FiliRadioCheckedGeometry")]
+    public Task ACheckableRowShowsItsStateBesideItsIcon(MenuItemToggleType type, bool isChecked, string glyph) => UiThread.RunAsync(() =>
+    {
+        var rows = Open(Row("Plain", icon: true), Row("With icon", icon: true), Row("No icon"));
+        foreach (var row in rows.Skip(1))
+        {
+            // A group of one each: radio rows under one parent are one group, and checking the
+            // second would uncheck the first.
+            row.GroupName = (string)row.Header!;
+            row.ToggleType = type;
+            row.IsChecked = isChecked;
+        }
+
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(Mark(rows[0]).IsVisible);
+        foreach (var row in rows.Skip(1))
+        {
+            Assert.True(Mark(row).IsVisible, $"{type} {row.Header}: no mark");
+            Assert.Same(row.FindResource(glyph), Mark(row).Data);
+            Assert.Equal(Matrix.Token("FiliActionDefaultColor"), Matrix.Colour(Mark(row).Fill));
+            Assert.True(IconColumn(row).IsVisible);
+        }
+
+        Assert.NotNull(IconColumn(rows[1]).Content);
+
+        // The state follows IsChecked, as a radio group moves its choice.
+        rows[1].IsChecked = !isChecked;
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotSame(rows[1].FindResource(glyph), Mark(rows[1]).Data);
+    });
+
+    [Fact]
+    public Task ADisabledCheckableRowsMarkIsActionDisabled() => UiThread.RunAsync(() =>
+    {
+        var row = Open(new MenuItem { Header = "Off", ToggleType = MenuItemToggleType.Radio, IsChecked = true, IsEnabled = false })[0];
+
+        Assert.Equal(Matrix.Token("FiliActionDisabledColor"), Matrix.Colour(Mark(row).Fill));
+    });
+
     /// <summary>
     /// Every row is MudMenuItem, however the menu was opened: a <c>MenuFlyout</c>'s rows and a
     /// submenu's submenu too. Neither has a container theme set by a menu of the theme's: a

@@ -50,7 +50,7 @@
                     theme:Ripple.IsLayer="True"
                     CornerRadius="{DynamicResource FiliCornerRadius}" />
 
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="{TemplateBinding Padding}">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="{TemplateBinding Padding}">
               <!-- The icon column: 24px and 12px after it, open for :icon and :icon-gutter. -->
               <ContentPresenter x:Name="PART_IconPresenter"
                                 Grid.Column="0"
@@ -89,12 +89,30 @@
                          VerticalAlignment="Center" />
 
               <!--
+                A checkable row's mark, for ToggleType CheckBox (:toggle) and Radio (:radio).
+                MudMenuItem has no checked state, so this follows Material's checkable menu item:
+                the control at the row's end, a box or a circle, filled when checked, so the icon
+                column keeps the item's own icon and a radio list with icons still shows its
+                choice. Filled.CheckBox / CheckBoxOutlineBlank / RadioButtonChecked /
+                RadioButtonUnchecked at 24px in action-default, as an unclassed CheckBox draws
+                its glyph. Data is set only by the styles below, so a plain row looks up nothing.
+              -->
+              <Path x:Name="PART_ToggleMark"
+                    Grid.Column="3"
+                    Width="24" Height="24"
+                    Margin="12,0,0,0"
+                    Stretch="None"
+                    IsVisible="False"
+                    Fill="{DynamicResource FiliActionDefaultBrush}"
+                    VerticalAlignment="Center" />
+
+              <!--
                 `.mud-menu-submenu-icon`: Filled.ArrowRight at 24px in action-default, as
                 `.mud-menu-item > .mud-icon-root` colours it; mirrored under RTL, where MudBlazor
                 swaps in ArrowLeft. Hidden when the item has no children, or with `hide-icon`.
               -->
               <Path x:Name="PART_Chevron"
-                    Grid.Column="3"
+                    Grid.Column="4"
                     Width="24" Height="24"
                     Stretch="None"
                     Data="{DynamicResource FiliArrowRightGeometry}"
@@ -139,6 +157,26 @@
       <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="^:disabled /template/ Path#PART_Chevron">
+      <Setter Property="Fill" Value="{DynamicResource FiliActionDisabledBrush}" />
+    </Style>
+
+    <!-- The checkable row's mark: unchecked shows the empty box or circle, so the row reads as a
+         choice before it is made; checked fills it. Disabled is action-disabled, as the icon. -->
+    <Style Selector="^:toggle /template/ Path#PART_ToggleMark">
+      <Setter Property="IsVisible" Value="True" />
+      <Setter Property="Data" Value="{DynamicResource FiliCheckBoxUncheckedGeometry}" />
+    </Style>
+    <Style Selector="^:toggle:checked /template/ Path#PART_ToggleMark">
+      <Setter Property="Data" Value="{DynamicResource FiliCheckBoxCheckedGeometry}" />
+    </Style>
+    <Style Selector="^:radio /template/ Path#PART_ToggleMark">
+      <Setter Property="IsVisible" Value="True" />
+      <Setter Property="Data" Value="{DynamicResource FiliRadioUncheckedGeometry}" />
+    </Style>
+    <Style Selector="^:radio:checked /template/ Path#PART_ToggleMark">
+      <Setter Property="Data" Value="{DynamicResource FiliRadioCheckedGeometry}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Path#PART_ToggleMark">
       <Setter Property="Fill" Value="{DynamicResource FiliActionDisabledBrush}" />
     </Style>
 

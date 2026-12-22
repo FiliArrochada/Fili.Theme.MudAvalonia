@@ -40,6 +40,11 @@
                       Description="MudMenuItem's Icon is MenuItem.Icon: 24px in action-default, 12px from the label. Every row in a list with an icon keeps the gutter, so the labels line up; a list without icons has none. The icon's Foreground is IconColor."
                       Source="Menu/Icons" />
 
+    <TextBlock Classes="h5 section" Text="Checkable items" />
+    <docs:ExampleCard Title="ToggleType CheckBox and Radio"
+                      Description="MudMenuItem has no checked state; here a row with ToggleType shows it at its end, as Material's checkable menu items do: Filled.CheckBox or Filled.RadioButtonChecked when checked, the empty box or circle when not, 24px in action-default, action-disabled when disabled. The icon keeps its column, so a radio list with icons shows its choice."
+                      Source="Menu/Checkable" />
+
     <TextBlock Classes="h5 section" Text="Dividers, disabled items and shortcuts" />
     <docs:ExampleCard Title="Separator, IsEnabled and InputGesture"
                       Description="A Separator divides the list with 4px either side. A disabled row is action-disabled, its icon too. InputGesture shows the row's shortcut at its end."
@@ -82,6 +87,7 @@
       <docs:ParityRow MudBlazor="an icon-button activator (Icon)" Here="a Button.icon with a Flyout" Status="Close" />
       <docs:ParityRow MudBlazor="StartIcon, EndIcon, IconColor, FullWidth on the activator" Here="the DropDownButton's content and alignment" Status="Close" />
       <docs:ParityRow MudBlazor="MudMenuItem.IconColor" Here="the icon's Foreground" Status="Close" Note="Action-default unless set." />
+      <docs:ParityRow MudBlazor="(none: a checkable item)" Here="MenuItem.ToggleType CheckBox or Radio, with IsChecked" Status="Extra" Note="The state at the row's end, as Material's checkable menu items: a box or a circle in action-default, filled when checked; the icon keeps its column." />
       <docs:ParityRow MudBlazor="MudMenuItem.Disabled" Here="IsEnabled=&quot;False&quot;" Status="Same" Note="Action-disabled, its icon too." />
       <docs:ParityRow MudBlazor="a submenu's arrow" Here="the same" Status="Same" Note="Filled.ArrowRight at 24px in action-default, mirrored under right to left as MudBlazor swaps in ArrowLeft; action-disabled when disabled." />
       <docs:ParityRow MudBlazor="HideSubMenuArrow" Here="hide-icon on the item whose submenu it is" Status="Same" />
