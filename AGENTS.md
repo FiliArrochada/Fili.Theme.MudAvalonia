@@ -120,6 +120,8 @@ that pins each, and the control-specific ones.
 
 - A theme glyph is a `Path` at 24 with `Stretch="None"`, and always a `DynamicResource`; a
   `PathIcon` stretches a glyph's own bounds to its box.
+- Every glyph is declared in `Themes/Icons.axaml`, never beside an optional control's theme, which
+  an app without that package never loads (`EveryPublishedGlyphResolves`).
 - A part a control rarely shows is built by a style, not held hidden in its template; what is
   built so is not reached by `/template/` and has no `TemplatedParent`.
 - A forked template's part that needs another variant gets it from a `/template/` style, never by

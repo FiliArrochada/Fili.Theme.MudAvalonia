@@ -84,6 +84,11 @@
   <!-- MudSwitch's ThumbIcon, none by default: set this key in a switch's Resources to draw one. -->
   <StreamGeometry x:Key="FiliSwitchThumbIconGeometry" />
 
+  <!-- Icons.Material.Filled.ArrowUpward, the default MudDataGrid.SortIcon. Here and not with the
+       grid's theme, which loads only in an app that has the grid: a published glyph resolves in
+       every app, and one an app draws itself, as a "move up" button, must not come out blank. -->
+  <StreamGeometry x:Key="FiliArrowUpwardGeometry">M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z</StreamGeometry>
+
   <!-- Icons.Material.Filled.ArrowRight: MudMenuItem's submenu icon. -->
   <StreamGeometry x:Key="FiliArrowRightGeometry">M10 17l5-5-5-5v10z</StreamGeometry>
   <!--

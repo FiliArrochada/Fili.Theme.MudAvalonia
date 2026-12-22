@@ -3,9 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using System.Text.RegularExpressions;
 using Fili.Theme.MudAvalonia.NoDataGridTests;
 using Xunit;
 
@@ -59,8 +61,52 @@ public class NoDataGridTests
     public Task NoDataGridThemeIsLoaded() => UiThread.RunAsync(() =>
     {
         Assert.False(Application.Current!.TryFindResource("FiliDataGrid", out _));
-        Assert.False(Application.Current!.TryFindResource("FiliArrowUpwardGeometry", out _));
     });
+
+    /// <summary>
+    /// Every glyph docs/published-keys.md lists is a geometry in an app without the grid, in every
+    /// variant. A glyph declared only with an optional control's theme resolves to nothing, and an
+    /// app that draws it in a button of its own gets a blank icon: the grid's sort arrow was one.
+    /// </summary>
+    [Fact]
+    public Task EveryPublishedGlyphResolves() => UiThread.RunAsync(() =>
+    {
+        var glyphs = PublishedGlyphs();
+        Assert.Contains("FiliArrowUpwardGeometry", glyphs);
+
+        var missing = new List<string>();
+        foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark, FiliThemeVariants.HighContrast })
+        {
+            missing.AddRange(glyphs
+                .Where(key => !Application.Current!.TryFindResource(key, variant, out var value) || value is not Geometry)
+                .Select(key => $"{key} ({variant})"));
+        }
+
+        Assert.True(missing.Count == 0, "Glyphs that resolve to no geometry without the grid: " + string.Join(", ", missing));
+    });
+
+    /// <summary>The keys under published-keys.md's "Glyphs" heading, up to the next heading.</summary>
+    private static List<string> PublishedGlyphs()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Fili.Theme.MudAvalonia.slnx")))
+        {
+            directory = directory.Parent;
+        }
+
+        Assert.NotNull(directory);
+        var item = new Regex(@"^- `(Fili\w+)`$");
+        var keys = File.ReadLines(Path.Combine(directory.FullName, "docs", "published-keys.md"))
+            .SkipWhile(line => line.Trim() != "## Glyphs")
+            .Skip(1)
+            .TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
+            .Select(line => item.Match(line.Trim()))
+            .Where(match => match.Success)
+            .Select(match => match.Groups[1].Value)
+            .ToList();
+        Assert.NotEmpty(keys);
+        return keys;
+    }
 }
 
 public class TestAppBuilder

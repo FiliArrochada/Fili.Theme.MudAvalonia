@@ -689,7 +689,11 @@ its own, so tune against the gallery rather than against an app.
 
 **There are three test projects.** `tst/{Name}.NoDataGridTests` is an app without the DataGrid
 package, the one place a DataGrid type leaking out of `Themes/Optional/DataGrid/` shows at run
-time; `OptionalBoundaryTests` in the unit suite catches the same leak by reading the source.
+time; `OptionalBoundaryTests` in the unit suite catches the same leak by reading the source. The
+leak runs the other way too: a key declared only under `Themes/Optional/` is missing from every
+app without the package. The grid's sort arrow, `FiliArrowUpwardGeometry`, was, and an app that
+drew it in a "move up" button of its own got a blank icon. Every glyph lives in `Themes/Icons.axaml`,
+and `EveryPublishedGlyphResolves` there checks each one on `published-keys.md`'s Glyphs list.
 `tst/{Name}.UnitTests` is the fast one and renders nothing;
 `tst/{Name}.PixelTests` renders nine gallery frames with Skia and diffs them against committed
 PNGs. The split is deliberate - the pixel suite needs headless drawing turned OFF, which changes
