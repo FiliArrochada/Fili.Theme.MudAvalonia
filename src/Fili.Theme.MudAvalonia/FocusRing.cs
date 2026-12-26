@@ -1,6 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace Fili.Theme.MudAvalonia;
 
@@ -41,6 +45,7 @@ internal sealed class FocusRing
         {
             Paint(ring);
             Fit(ring);
+            Track(ring);
         });
         WidthProperty.Changed.AddClassHandler<Border>((ring, _) => Fit(ring));
     }
@@ -131,5 +136,83 @@ internal sealed class FocusRing
                 Math.Max(0, outer.BottomRight - width),
                 Math.Max(0, outer.BottomLeft - width));
         }
+
+        Clip(ring);
+    }
+
+    /// <summary>The scroll and layout subscription of a ring, let go when it frames another control or leaves.</summary>
+    private static readonly AttachedProperty<IDisposable?> TrackingProperty =
+        AvaloniaProperty.RegisterAttached<FocusRing, Border, IDisposable?>("Tracking");
+
+    /// <summary>
+    /// Clips the ring again whenever what the control can show of itself moves: a scroll, or a
+    /// layout pass that moves the control or a viewport round it.
+    /// </summary>
+    private static void Track(Border ring)
+    {
+        ring.GetValue(TrackingProperty)?.Dispose();
+        ring.ClearValue(TrackingProperty);
+        if (!GetFollows(ring) || AdornerLayer.GetAdornedElement(ring) is not Control control)
+        {
+            return;
+        }
+
+        void Moved(object? sender, EffectiveViewportChangedEventArgs e) => Clip(ring);
+        void Left(object? sender, VisualTreeAttachmentEventArgs e)
+        {
+            ring.GetValue(TrackingProperty)?.Dispose();
+            ring.ClearValue(TrackingProperty);
+        }
+
+        control.EffectiveViewportChanged += Moved;
+        ring.DetachedFromVisualTree += Left;
+        ring.SetValue(TrackingProperty, new Unsubscribe(() =>
+        {
+            control.EffectiveViewportChanged -= Moved;
+            ring.DetachedFromVisualTree -= Left;
+        }));
+        Clip(ring);
+    }
+
+    /// <summary>
+    /// Clips the ring to the viewports of the scrolling regions round its control, so a field
+    /// scrolled under a dialog's title draws no ring over the title, while the control's own
+    /// bounds leave it alone: the ring sits outside them. The layer's own clip cannot do this:
+    /// it clips an adorner to its control, ring and all, which is why the ring turns it off.
+    /// The clip is worked out in the control's coordinates, where the ring's place is fixed by
+    /// its margin, so it does not wait for the layer to arrange the ring.
+    /// </summary>
+    private static void Clip(Border ring)
+    {
+        if (!GetFollows(ring) || AdornerLayer.GetAdornedElement(ring) is not Control control)
+        {
+            return;
+        }
+
+        Rect? visible = null;
+        foreach (var presenter in control.GetVisualAncestors().OfType<ScrollContentPresenter>())
+        {
+            if (presenter.IsVisualAncestorOf(ring) || presenter.TransformToVisual(control) is not { } toControl)
+            {
+                break;
+            }
+
+            var viewport = new Rect(presenter.Bounds.Size).TransformToAABB(toControl);
+            visible = visible is { } inner ? inner.Intersect(viewport) : viewport;
+        }
+
+        if (visible is not { } rect)
+        {
+            ring.Clip = null;
+            return;
+        }
+
+        // The ring's top left is its margin out from the control's.
+        ring.Clip = new RectangleGeometry(rect.Translate(new Vector(-ring.Margin.Left, -ring.Margin.Top)));
+    }
+
+    private sealed class Unsubscribe(Action action) : IDisposable
+    {
+        public void Dispose() => action();
     }
 }

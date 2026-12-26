@@ -365,6 +365,13 @@ one.
   keyboard-only behavior and 3:1 contrast against page, surface and app-bar grounds. A test that counts a focused
   control's adorners turns the ring off first, or it counts the ring
   (`ThemeCompositionTests.KeyboardFocusDrawsNoFocusRectangle`).
+- **The ring is not clipped by the layer, so the theme clips it.** `AdornerLayer.IsClipEnabled`
+  clips an adorner to its control's own bounds, and the ring sits outside them, so the ring turns
+  it off; that left nothing clipping it, and a field scrolled under a dialog's title drew its ring
+  over the title. `FocusRing.Clip` clips the ring to the scroll viewers round its control, worked
+  out in the control's coordinates and again on each `EffectiveViewportChanged`
+  (`FocusRingClipPixelTests`). A focused control that is not under a `ScrollContentPresenter` keeps
+  an unclipped ring.
 - **A popup is the root of its own tree.** The theme set the font on `Window` and `UserControl`,
   and a popup's host is neither: it took the base's `ContentControlThemeFontFamily`, an alias
   `Accents.axaml` resolves once inside the theme, so always Roboto. An app that set its own

@@ -132,7 +132,8 @@
     2px strokes round the control: white against it, where a single ring left a gap,
     and text-primary outside that, so a light page looks as it did with one ring. At least one
     contrasts with the surrounding surface, including a coloured app bar. Outside, so not clipped
-    to the control. Its corners follow the control's, the inner stroke's 2px tighter
+    to the control, but clipped in code to the scroll viewers round it, so a field scrolled under a
+    dialog's title draws no ring over the title (FocusRing.Clip). Its corners follow the control's, the inner stroke's 2px tighter
     (FocusRing.Follows). Its colours and the outer stroke's width are FiliFocusRingBrush,
     FiliFocusRingInnerBrush and FiliFocusRingThickness; the width sets the ring's thickness and
     how far out it sits, in code, as XAML cannot add the inner stroke's 2px to it.

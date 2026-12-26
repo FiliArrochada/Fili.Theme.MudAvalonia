@@ -377,7 +377,9 @@ for something XAML cannot express on its own:
   default), and the inner stroke's 2px tighter: the ring is told its control only as a `Visual`,
   and only some visuals have a corner radius. Its `Width` takes `FiliFocusRingThickness` and sets
   the ring's thickness and how far out it sits, the inner stroke's 2px plus the width, which a
-  margin in XAML cannot add up.
+  margin in XAML cannot add up. It also clips the ring to the viewports of the scroll viewers round
+  its control, again on every scroll and layout pass: the layer's own clip cuts an adorner to its
+  control, which would take the whole ring, so the ring turns that off and was clipped by nothing.
 - **`Motion`** is the inherited value each window and popup takes from `FiliReducedMotion`, which
   the theme's animations read: the styles through a property selector, the helpers in code. A
   popup is a window of its own that a class on the app's window would not reach, and a style can
