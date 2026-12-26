@@ -10,7 +10,8 @@ Each version has its own page: what changed, and, where existing markup changes 
 | Version | Upgrading |
 |---|---|
 | *[Unreleased](unreleased.md)* | Nothing to change |
-| **[1.2.3](1.2.3.md)** | [Upgrading from 1.2.2](1.2.3.md#upgrading-from-122-to-123) |
+| **[1.2.4](1.2.4.md)** | [Upgrading from 1.2.3](1.2.4.md#upgrading-from-123-to-124) |
+| [1.2.3](1.2.3.md) | [Upgrading from 1.2.2](1.2.3.md#upgrading-from-122-to-123) |
 | [1.2.2](1.2.2.md) | [Upgrading from 1.2.1](1.2.2.md#upgrading-from-121-to-122) |
 | [1.2.1](1.2.1.md) | [Upgrading from 1.2.0](1.2.1.md#upgrading-from-120-to-121) |
 | [1.2.0](1.2.0.md) | [Upgrading from 1.1.0](1.2.0.md#upgrading-from-110-to-120) |
