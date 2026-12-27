@@ -112,13 +112,14 @@ internal sealed class FocusRing
         }
 
         var width = Math.Max(0, GetWidth(ring));
-        var outset = Gap + width;
+        var control = AdornerLayer.GetAdornedElement(ring);
+        var outset = IsRow(control) ? 0 : Gap + width;
         ring.BorderThickness = new Thickness(width);
         ring.Margin = new Thickness(-outset);
 
-        var radius = AdornerLayer.GetAdornedElement(ring) switch
+        var radius = control switch
         {
-            TemplatedControl control => control.CornerRadius,
+            TemplatedControl templated => templated.CornerRadius,
             Border border => border.CornerRadius,
             _ => default,
         };
@@ -139,6 +140,14 @@ internal sealed class FocusRing
 
         Clip(ring);
     }
+
+    /// <summary>
+    /// A row of a list or a menu takes its ring inside its own edge. A row fills its list's width
+    /// and the first one starts at the list's top, flush with the viewport that clips the ring
+    /// (<see cref="Clip"/>), so a ring outside it lost every side but the bottom; inside, nothing
+    /// of it is cut, and it cannot spill onto the next row. A select's option is a list row.
+    /// </summary>
+    private static bool IsRow(Visual? control) => control is ListBoxItem or MenuItem;
 
     /// <summary>The scroll and layout subscription of a ring, let go when it frames another control or leaves.</summary>
     private static readonly AttachedProperty<IDisposable?> TrackingProperty =

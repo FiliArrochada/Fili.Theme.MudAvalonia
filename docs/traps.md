@@ -372,6 +372,11 @@ one.
   out in the control's coordinates and again on each `EffectiveViewportChanged`
   (`FocusRingClipPixelTests`). A focused control that is not under a `ScrollContentPresenter` keeps
   an unclipped ring.
+- **A row's ring goes inside it, or the clip eats it.** A list row fills its viewport's width and
+  the first row starts at its top, so an outset ring round it was clipped to its bottom stroke
+  alone: an open select's first option showed one line under it. `FocusRing.IsRow` puts the ring
+  inside a `ListBoxItem` (a `ComboBoxItem` is one) and a `MenuItem` (`ListRowFocusRingPixelTests`).
+  A control that fills a scroll viewer the same way needs adding there.
 - **A popup is the root of its own tree.** The theme set the font on `Window` and `UserControl`,
   and a popup's host is neither: it took the base's `ContentControlThemeFontFamily`, an alias
   `Accents.axaml` resolves once inside the theme, so always Roboto. An app that set its own
