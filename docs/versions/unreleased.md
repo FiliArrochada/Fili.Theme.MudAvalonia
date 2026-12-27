@@ -1,6 +1,6 @@
 # Unreleased
 
-Work since 1.2.4, kept here as it lands; at the bump this file is renamed to its version, and
+Work since 1.2.5, kept here as it lands; at the bump this file is renamed to its version, and
 this line goes.
 
 [All versions](README.md)
