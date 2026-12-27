@@ -372,11 +372,24 @@ one.
   out in the control's coordinates and again on each `EffectiveViewportChanged`
   (`FocusRingClipPixelTests`). A focused control that is not under a `ScrollContentPresenter` keeps
   an unclipped ring.
-- **A row's ring goes inside it, or the clip eats it.** A list row fills its viewport's width and
-  the first row starts at its top, so an outset ring round it was clipped to its bottom stroke
-  alone: an open select's first option showed one line under it. `FocusRing.IsRow` puts the ring
-  inside a `ListBoxItem` (a `ComboBoxItem` is one) and a `MenuItem` (`ListRowFocusRingPixelTests`).
-  A control that fills a scroll viewer the same way needs adding there.
+- **Clip only an edge something is scrolled past.** Clipped to the bare viewport, a control flush
+  with its edge lost the ring on that side though nothing was hidden there: a first tab, a button
+  against a scroller's side, a tree's first row. An edge with nothing scrolled past it (offset at
+  that end of the extent) lets the ring out by its outset (`FlushFocusRingTests`).
+- **A row's ring goes inside it.** A list row fills its viewport's width and the first row starts
+  at its top, so an outset ring round it was clipped to its bottom stroke alone in 1.2.4: an open
+  select's first option showed one line under it. `FocusRing.IsRow` puts the ring inside a
+  `ListBoxItem` (a `ComboBoxItem` is one), a `MenuItem` and a `TreeViewItem`'s row, which the ring
+  frames through its template's focus target, so the adorned element is a template part and the
+  test is on its `TemplatedParent` (`ListRowFocusRingPixelTests`, `FlushFocusRingTests`). A
+  `Button.list-item` is MudListItem, a row too.
+- **A ring outside a control as wide as its window runs off both sides.** Nothing clips it there;
+  the window simply ends. `FocusRing.Leaves` draws the ring inside a control that lies between the
+  window's sides when the outset ring would not, checked again on every layout pass
+  (`FullWidthRowFocusRingPixelTests`). Only the sides: checking the top and bottom flipped a
+  field's ring in and out as it scrolled near them, and the frame caught the ring arranged for one
+  and clipped for the other. A test fixture that measures the outset ring keeps its control off
+  the window's sides (`FocusRingTests`).
 - **A popup is the root of its own tree.** The theme set the font on `Window` and `UserControl`,
   and a popup's host is neither: it took the base's `ContentControlThemeFontFamily`, an alias
   `Accents.axaml` resolves once inside the theme, so always Roboto. An app that set its own

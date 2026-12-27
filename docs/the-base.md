@@ -380,8 +380,10 @@ for something XAML cannot express on its own:
   margin in XAML cannot add up. It also clips the ring to the viewports of the scroll viewers round
   its control, again on every scroll and layout pass: the layer's own clip cuts an adorner to its
   control, which would take the whole ring, so the ring turns that off and was clipped by nothing.
-  A list or menu row takes the ring inside its own edge instead, with no outset: a row is flush
-  with its viewport, which would cut an outset ring down to its bottom stroke.
+  An edge with nothing scrolled past it lets the ring out, so a control flush with it keeps its
+  whole ring. A list, menu or tree row, and a `list-item` button, takes the ring inside its own
+  edge, with no outset: a row is flush with its viewport, and one scrolled part way would lose its
+  sides. So does any control as wide as its window, whose outset ring would run off both sides.
 - **`Motion`** is the inherited value each window and popup takes from `FiliReducedMotion`, which
   the theme's animations read: the styles through a property selector, the helpers in code. A
   popup is a window of its own that a class on the app's window would not reach, and a style can

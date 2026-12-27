@@ -113,7 +113,7 @@ internal sealed class FocusRing
 
         var width = Math.Max(0, GetWidth(ring));
         var control = AdornerLayer.GetAdornedElement(ring);
-        var outset = IsRow(control) ? 0 : Gap + width;
+        var outset = IsRow(control) || Leaves(control, Gap + width) ? 0 : Gap + width;
         ring.BorderThickness = new Thickness(width);
         ring.Margin = new Thickness(-outset);
 
@@ -145,9 +145,37 @@ internal sealed class FocusRing
     /// A row of a list or a menu takes its ring inside its own edge. A row fills its list's width
     /// and the first one starts at the list's top, flush with the viewport that clips the ring
     /// (<see cref="Clip"/>), so a ring outside it lost every side but the bottom; inside, nothing
-    /// of it is cut, and it cannot spill onto the next row. A select's option is a list row.
+    /// of it is cut, and it cannot spill onto the next row. A select's option is a list row; a
+    /// tree's row, a nav menu's link among them, is framed through its template's focus target.
     /// </summary>
-    private static bool IsRow(Visual? control) => control is ListBoxItem or MenuItem;
+    private static bool IsRow(Visual? control) =>
+        control is ListBoxItem or MenuItem
+        || (control is Button button && button.Classes.Contains("list-item"))
+        || (control as StyledElement)?.TemplatedParent is ListBoxItem or MenuItem or TreeViewItem;
+
+    /// <summary>
+    /// Whether a ring outside the control would run past its window's or popup's edge, where
+    /// nothing draws: a control as wide as its window lost both sides of the ring. Such a control
+    /// takes the ring inside its edge, worked out again on every layout pass, as a resize can
+    /// bring the control off the edge or onto it. Only the window's sides count, and only for a
+    /// control wholly between them: a page scrolls up and down, and a control scrolled near the
+    /// window's top or bottom would have its ring jump in and out as it went, where the viewport's
+    /// clip already does what is needed.
+    /// </summary>
+    private static bool Leaves(Visual? control, double outset)
+    {
+        if (control is null || TopLevel.GetTopLevel(control) is not { } top || control.TranslatePoint(default, top) is not { } at)
+        {
+            return false;
+        }
+
+        var (left, right, width) = (at.X, at.X + control.Bounds.Width, top.Bounds.Width);
+        var between = left >= -Slack && right <= width + Slack;
+        return between && (left - outset < -Slack || right + outset > width + Slack);
+    }
+
+    /// <summary>How far, in pixels, a scroll offset may be from an end and still be at it.</summary>
+    private const double Slack = 0.5;
 
     /// <summary>The scroll and layout subscription of a ring, let go when it frames another control or leaves.</summary>
     private static readonly AttachedProperty<IDisposable?> TrackingProperty =
@@ -166,7 +194,7 @@ internal sealed class FocusRing
             return;
         }
 
-        void Moved(object? sender, EffectiveViewportChangedEventArgs e) => Clip(ring);
+        void Moved(object? sender, EffectiveViewportChangedEventArgs e) => Fit(ring);
         void Left(object? sender, VisualTreeAttachmentEventArgs e)
         {
             ring.GetValue(TrackingProperty)?.Dispose();
@@ -206,7 +234,15 @@ internal sealed class FocusRing
                 break;
             }
 
-            var viewport = new Rect(presenter.Bounds.Size).TransformToAABB(toControl);
+            // An edge with nothing scrolled past it hides nothing, so it lets the ring out by
+            // its outset: a control flush with that edge keeps its whole ring.
+            var (offset, extent, size) = (presenter.Offset, presenter.Extent, presenter.Viewport);
+            var open = -ring.Margin.Left;
+            var viewport = new Rect(presenter.Bounds.Size).Inflate(new Thickness(
+                offset.X > Slack ? 0 : open,
+                offset.Y > Slack ? 0 : open,
+                offset.X + size.Width < extent.Width - Slack ? 0 : open,
+                offset.Y + size.Height < extent.Height - Slack ? 0 : open)).TransformToAABB(toControl);
             visible = visible is { } inner ? inner.Intersect(viewport) : viewport;
         }
 

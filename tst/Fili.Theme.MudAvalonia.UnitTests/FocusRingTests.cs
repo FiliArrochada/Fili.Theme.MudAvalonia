@@ -44,12 +44,15 @@ public class FocusRingTests
         }
     });
 
-    /// <summary>Two buttons in a window, the first focused by the keyboard.</summary>
+    /// <summary>
+    /// Two buttons in a window, the first focused by the keyboard; away from the window's sides,
+    /// where a ring would leave the window and is drawn inside instead.
+    /// </summary>
     private static (Button Keyboard, Button Pointer) Focus(bool? token = null, Action<IResourceDictionary>? resources = null)
     {
         var keyboard = new Button { Content = "Save" };
         var pointer = new Button { Content = "Cancel" };
-        var window = new Window { Content = new StackPanel { Children = { keyboard, pointer } } };
+        var window = new Window { Content = new StackPanel { Margin = new Thickness(24), Children = { keyboard, pointer } } };
         if (token is { } value)
         {
             window.Resources["FiliFocusRing"] = value;
@@ -313,10 +316,13 @@ public class FocusRingTests
         }
     });
 
-    /// <summary>A control in a window with the ring on, focused by the keyboard; returns the ring.</summary>
+    /// <summary>
+    /// A control in a window with the ring on, focused by the keyboard, away from the window's
+    /// sides, where the ring would be drawn inside; returns the ring.
+    /// </summary>
     private static Border RingRound(Control control)
     {
-        var window = new Window { Content = new StackPanel { Children = { control } } };
+        var window = new Window { Content = new StackPanel { Margin = new Thickness(24), Children = { control } } };
         window.Resources["FiliFocusRing"] = true;
         window.Show();
         Dispatcher.UIThread.RunJobs();
