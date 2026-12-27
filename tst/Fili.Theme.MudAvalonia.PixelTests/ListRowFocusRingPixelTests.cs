@@ -55,12 +55,16 @@ public class ListRowFocusRingPixelTests
             PlaceholderText = "Mode",
             ItemsSource = new[] { "Challenge", "Duel", "Practice", "Survival" },
         };
+        // Reduced motion, so the popup is opaque from its first frame: its opening fade never
+        // finishes headless, where nothing asks for another frame, and the rows would sit on a
+        // blend of the window and the popup's surface.
         var window = new Window
         {
             RequestedThemeVariant = variant,
             Width = 320,
             Height = 400,
             Content = new StackPanel { Margin = new Thickness(24), Children = { select } },
+            Resources = { ["FiliReducedMotion"] = true },
         };
 
         try
