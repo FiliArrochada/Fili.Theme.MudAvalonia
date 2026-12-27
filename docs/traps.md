@@ -383,6 +383,11 @@ one.
   frames through its template's focus target, so the adorned element is a template part and the
   test is on its `TemplatedParent` (`ListRowFocusRingPixelTests`, `FlushFocusRingTests`). A
   `Button.list-item` is MudListItem, a row too.
+- **Bring-into-view stops at the control, not its ring.** A field tabbed to from below lands flush
+  with the viewport's lower edge, content beyond, and the clip takes its ring's bottom stroke.
+  `FocusRing.Reveal` asks again, with the ring's outset round the control, posted at Background so
+  it follows the control's own request and a text box's caret; it skips a ring larger than the
+  viewport, which would scroll the control's top into view (`FlushFocusRingTests`).
 - **A ring outside a control as wide as its window runs off both sides.** Nothing clips it there;
   the window simply ends. `FocusRing.Leaves` draws the ring inside a control that lies between the
   window's sides when the outset ring would not, checked again on every layout pass

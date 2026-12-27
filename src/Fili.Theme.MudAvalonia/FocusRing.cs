@@ -4,6 +4,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Fili.Theme.MudAvalonia;
@@ -209,6 +210,31 @@ internal sealed class FocusRing
             ring.DetachedFromVisualTree -= Left;
         }));
         Clip(ring);
+        Dispatcher.UIThread.Post(() => Reveal(ring, control), DispatcherPriority.Background);
+    }
+
+    /// <summary>
+    /// Brings the ring into view, not only its control. Focus scrolls a control just into its
+    /// viewport, so one tabbed to from below sat flush with the lower edge, more content beyond,
+    /// and the clip took the ring's bottom stroke (<see cref="Clip"/>). Run after the control's
+    /// own bring-into-view and a text box's caret, which come first; a ring inside its control,
+    /// or one larger than the viewport, asks for nothing, as the latter cannot fit and would only
+    /// scroll the control's top into view.
+    /// </summary>
+    private static void Reveal(Border ring, Control control)
+    {
+        var outset = -ring.Margin.Left;
+        if (outset <= 0 || AdornerLayer.GetAdornedElement(ring) != control || !control.IsKeyboardFocusWithin
+            || control.GetVisualAncestors().OfType<ScrollContentPresenter>().FirstOrDefault() is not { } presenter)
+        {
+            return;
+        }
+
+        var whole = new Rect(control.Bounds.Size).Inflate(outset);
+        if (whole.Width <= presenter.Viewport.Width && whole.Height <= presenter.Viewport.Height)
+        {
+            control.BringIntoView(whole);
+        }
     }
 
     /// <summary>

@@ -44,6 +44,46 @@ public class FlushFocusRingTests
         }
     });
 
+    /// <summary>
+    /// A field below the viewport, focused by Tab, is brought into view far enough for its ring:
+    /// brought only to its own bounds it sat flush with the viewport's lower edge, more content
+    /// below, and the clip took the ring's bottom stroke, found by an adopting app.
+    /// </summary>
+    [Theory]
+    [InlineData("text box")]
+    [InlineData("button")]
+    public Task AFieldTabbedIntoViewShowsItsWholeRing(string kind) => UiThread.RunAsync(() =>
+    {
+        var fields = new StackPanel { Margin = new Thickness(24, 0), Spacing = 16 };
+        for (var i = 1; i <= 12; i++)
+        {
+            fields.Children.Add(kind == "button"
+                ? new Button { Content = $"Field {i}", Width = 200, Height = 48 }
+                : new TextBox { Text = $"Field {i}", Width = 200 });
+        }
+
+        var window = new Window { Width = 320, Height = 240, Content = new ScrollViewer { Content = fields } };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var field = (Control)fields.Children[6];
+            field.Focus(NavigationMethod.Tab);
+            Dispatcher.UIThread.RunJobs();
+            Dispatcher.UIThread.RunJobs();
+
+            var ring = Assert.Single(AdornerLayer.GetAdornerLayer(field)!.Children.OfType<Border>());
+            var size = new Rect(field.Bounds.Size).Inflate(new Thickness(-ring.Margin.Left, -ring.Margin.Top, -ring.Margin.Right, -ring.Margin.Bottom));
+            var whole = new Rect(size.Size);
+            Assert.True(ring.Clip is null || ring.Clip.Bounds.Contains(whole), $"The ring round the field ({whole}) is clipped to {ring.Clip?.Bounds}.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
     public static TheoryData<string> Rows => ["nav tree", "tree", "list", "list-item"];
 
     /// <summary>

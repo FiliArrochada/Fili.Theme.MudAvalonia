@@ -384,6 +384,8 @@ for something XAML cannot express on its own:
   whole ring. A list, menu or tree row, and a `list-item` button, takes the ring inside its own
   edge, with no outset: a row is flush with its viewport, and one scrolled part way would lose its
   sides. So does any control as wide as its window, whose outset ring would run off both sides.
+  When the ring is drawn it asks for the control, outset and all, to be brought into view, since
+  focus brings in only the control's own bounds and would leave the ring cut at the edge.
 - **`Motion`** is the inherited value each window and popup takes from `FiliReducedMotion`, which
   the theme's animations read: the styles through a property selector, the helpers in code. A
   popup is a window of its own that a class on the app's window would not reach, and a style can
